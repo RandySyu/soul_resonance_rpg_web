@@ -1,0 +1,22 @@
+{
+  "name": "異世界奇幻召喚師 — Soul Resonance RPG",
+  "short_name": "異世界召喚師",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#141016",
+  "theme_color": "#2e222f",
+  "icons": [
+    {
+      "src": "index.icon.png",
+      "sizes": "144x144",
+      "type": "image/png"
+    },
+    {
+      "src": "index.apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

@@ -148,44 +148,91 @@ body {
 	background: rgba(249, 194, 43, 0.35);
 }
 
-/* S22：手機直向開啟時的友善橫屏提示（可關閉、不鎖死遊玩） */
-#rotate-hint {
+/* S22：行動端強制橫屏遮罩（直向時鎖定遊玩，橫放或點擊進入橫向全螢幕後自動解除） */
+#rotate-lock {
 	position: fixed;
-	bottom: max(12px, env(safe-area-inset-bottom));
-	left: 50%;
-	transform: translateX(-50%);
-	z-index: 16;
+	inset: 0;
+	z-index: 18;
 	display: none;
+	flex-direction: column;
+	justify-content: center;
 	align-items: center;
-	gap: 10px;
-	padding: 8px 14px;
-	max-width: calc(100vw - 24px);
+	gap: 14px;
+	padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+	background: radial-gradient(circle at 50% 40%, #2e222f 0%, #141016 78%);
+	color: #ffffff;
 	font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-	font-size: 13px;
-	color: #fbff86;
-	background: rgba(46, 34, 47, 0.92);
-	border: 1px solid #f9c22b;
-	border-radius: 6px;
-	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
-	white-space: nowrap;
+	text-align: center;
+	touch-action: manipulation;
 }
 
-#rotate-hint button {
-	background: transparent;
-	border: 1px solid #c7dcd0;
-	border-radius: 4px;
-	color: #ffffff;
-	font-size: 12px;
-	padding: 2px 7px;
+body.portrait-locked #rotate-lock {
+	display: flex;
+}
+
+body.portrait-locked #fs-btn {
+	display: none !important;
+}
+
+#rotate-icon {
+	width: 68px;
+	height: 68px;
+	color: #fbff86;
+	animation: rotate-phone 2.2s ease-in-out infinite;
+	filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+
+@keyframes rotate-phone {
+	0%, 18% { transform: rotate(0deg); }
+	48%, 72% { transform: rotate(-90deg); }
+	100% { transform: rotate(0deg); }
+}
+
+#rotate-title {
+	font-size: 1.15rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	color: #fbff86;
+	text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+#rotate-desc {
+	font-size: 0.95rem;
+	line-height: 1.55;
+	color: #c7dcd0;
+	max-width: 280px;
+}
+
+#rotate-enter-btn {
+	display: none;
+	margin-top: 6px;
+	padding: 12px 24px;
+	font-family: inherit;
+	font-size: 1rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	color: #141016;
+	background: linear-gradient(180deg, #fbff86 0%, #f9c22b 100%);
+	border: 2px solid #ffffff;
+	border-radius: 6px;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
 	cursor: pointer;
 }
 
-@media (orientation: portrait) and (pointer: coarse) {
-	body:not(.rotate-dismissed) #rotate-hint {
-		display: flex;
-	}
+#rotate-enter-btn:active {
+	transform: scale(0.97);
+	filter: brightness(0.94);
+}
+
+#rotate-sub {
+	font-size: 0.8rem;
+	line-height: 1.5;
+	color: #8fd3ff;
+	max-width: 290px;
+	opacity: 0.9;
 }
 		</style>
+		<link rel="manifest" href="manifest.webmanifest" />
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 		<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 	</head>
@@ -198,11 +245,20 @@ body {
 			需要啟用 JavaScript 才能遊玩《異世界奇幻召喚師》。
 		</noscript>
 
-		<button id="fs-btn" type="button" aria-label="切換全螢幕">⛶</button>
+		<button id="fs-btn" type="button" aria-label="切換橫向全螢幕">⛶</button>
 
-		<div id="rotate-hint" role="status">
-			<span>建議橫向遊玩以獲得最佳視野</span>
-			<button id="rotate-close" type="button" aria-label="關閉提示">✕</button>
+		<div id="rotate-lock" role="dialog" aria-modal="true" aria-labelledby="rotate-title">
+			<svg id="rotate-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+				<rect x="18" y="8" width="28" height="48" rx="5" stroke="currentColor" stroke-width="3.5" fill="rgba(46,34,47,0.85)" />
+				<rect x="23" y="15" width="18" height="32" rx="1.5" fill="rgba(143,211,255,0.22)" stroke="#c7dcd0" stroke-width="1.5" />
+				<circle cx="32" cy="51.5" r="2" fill="currentColor" />
+				<path d="M51 22 A18 18 0 0 0 38 11" stroke="#f9c22b" stroke-width="2.5" stroke-linecap="round" />
+				<path d="M40 8 L36.5 11.2 L40.5 14" stroke="#f9c22b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+			<div id="rotate-title">《異世界奇幻召喚師》</div>
+			<div id="rotate-desc">請將手機轉為橫向以進入遊戲</div>
+			<button id="rotate-enter-btn" type="button">點擊進入橫向全螢幕</button>
+			<div id="rotate-sub">若畫面沒有自動旋轉，請先關閉系統「螢幕方向鎖定」</div>
 		</div>
 
 		<div id="status">
@@ -214,7 +270,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3885320,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3885368,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -224,41 +280,134 @@ const engine = new Engine(GODOT_CONFIG);
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
 	const fsBtn = document.getElementById('fs-btn');
-	const rotateClose = document.getElementById('rotate-close');
+	const rotateLock = document.getElementById('rotate-lock');
+	const rotateEnterBtn = document.getElementById('rotate-enter-btn');
+	const rotateSub = document.getElementById('rotate-sub');
 
 	// 阻止畫布右鍵選單，讓桌面網頁右鍵可正常取消瞄準／關閉選單。
 	canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-	// 手機直向提示關閉鈕。
-	if (rotateClose) {
-		rotateClose.addEventListener('click', () => {
-			document.body.classList.add('rotate-dismissed');
-		});
+	// 強制橫屏：行動端裝置在直向時鎖定遊玩並顯示引導，支援 Fullscreen + Orientation Lock 的瀏覽器（Android 等）可一鍵自動轉橫屏全螢幕。
+	const canFullscreen = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+	const canLockOrientation = !!(screen.orientation && typeof screen.orientation.lock === 'function');
+	const isMobileTouch = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+		|| /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+	function isPortraitViewport() {
+		const w = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+		const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+		return h > w;
 	}
 
-	// 全螢幕按鈕：支援 Fullscreen API 的觸控裝置顯示；進入全螢幕時嘗試鎖定橫向。
-	const canFullscreen = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
-	const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+	async function tryLockLandscapeOnly() {
+		if (!canLockOrientation) {
+			return false;
+		}
+		try {
+			await screen.orientation.lock('landscape');
+			return true;
+		} catch (_) {
+			return false;
+		}
+	}
+
+	async function enterLandscapeFullscreen() {
+		const el = document.documentElement;
+		try {
+			if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+				if (el.requestFullscreen) {
+					await el.requestFullscreen({ navigationUI: 'hide' });
+				} else if (el.webkitRequestFullscreen) {
+					await el.webkitRequestFullscreen();
+				}
+			}
+		} catch (_) {}
+		const locked = await tryLockLandscapeOnly();
+		syncOrientationLock();
+		setTimeout(() => {
+			syncOrientationLock();
+			if (!locked && isMobileTouch && isPortraitViewport() && rotateSub) {
+				rotateSub.textContent = '目前瀏覽器不支援自動旋轉，請手動將手機橫放（並關閉系統直向鎖定）';
+			}
+		}, 250);
+	}
+
 	function syncFsButton() {
-		if (!fsBtn || !canFullscreen || !isCoarse) {
+		if (!fsBtn || !canFullscreen || !isMobileTouch) {
 			return;
 		}
 		const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-		fsBtn.style.display = inFs ? 'none' : 'inline-flex';
+		fsBtn.style.display = (inFs || document.body.classList.contains('portrait-locked')) ? 'none' : 'inline-flex';
 	}
-	if (fsBtn && canFullscreen && isCoarse) {
+
+	let wasPortraitLocked = false;
+	function syncOrientationLock() {
+		const shouldLock = isMobileTouch && isPortraitViewport();
+		const prevLocked = wasPortraitLocked;
+		wasPortraitLocked = shouldLock;
+		document.body.classList.toggle('portrait-locked', shouldLock);
+		if (shouldLock && !prevLocked) {
+			// 中途切回直向時通知引擎失去焦點，清除任何按住中的移動或手勢避免解除後卡住。
+			window.dispatchEvent(new Event('blur'));
+		} else if (!shouldLock && prevLocked) {
+			window.dispatchEvent(new Event('resize'));
+			if (canvas && canvas.focus) {
+				canvas.focus();
+			}
+		}
+		syncFsButton();
+	}
+
+	if (rotateLock) {
+		// 遮罩顯示時攔截所有觸控事件，避免直向誤觸底層遊戲。
+		['touchstart', 'touchmove', 'touchend', 'pointerdown', 'mousedown'].forEach((evt) => {
+			rotateLock.addEventListener(evt, (e) => e.stopPropagation());
+		});
+	}
+
+	if (isMobileTouch) {
+		if (rotateEnterBtn && canFullscreen && canLockOrientation) {
+			rotateEnterBtn.style.display = 'inline-block';
+			rotateEnterBtn.addEventListener('click', (e) => {
+				e.stopPropagation();
+				enterLandscapeFullscreen();
+			});
+			// 點擊直向遮罩任意處也能直接觸發橫向全螢幕，降低進入門檻。
+			if (rotateLock) {
+				rotateLock.addEventListener('click', () => {
+					enterLandscapeFullscreen();
+				});
+			}
+		}
+		// 若以橫向開啟，首次點擊遊戲畫面時自動進入全螢幕並鎖定橫向（僅嘗試一次，不干擾後續退出全螢幕）。
+		if (canFullscreen && canLockOrientation) {
+			canvas.addEventListener('touchend', () => {
+				if (!isPortraitViewport()) {
+					enterLandscapeFullscreen();
+				}
+			}, { once: true, passive: true });
+		}
+		syncOrientationLock();
+		window.addEventListener('resize', syncOrientationLock);
+		window.addEventListener('orientationchange', () => {
+			syncOrientationLock();
+			setTimeout(syncOrientationLock, 120);
+		});
+		if (window.visualViewport) {
+			window.visualViewport.addEventListener('resize', syncOrientationLock);
+		}
+		if (screen.orientation && screen.orientation.addEventListener) {
+			screen.orientation.addEventListener('change', syncOrientationLock);
+		}
+	}
+
+	if (fsBtn && canFullscreen && isMobileTouch) {
 		syncFsButton();
 		fsBtn.addEventListener('click', () => {
-			const el = document.documentElement;
-			const req = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null);
-			Promise.resolve(req).then(() => {
-				if (screen.orientation && screen.orientation.lock) {
-					screen.orientation.lock('landscape').catch(() => {});
-				}
-			}).catch(() => {});
+			enterLandscapeFullscreen();
 		});
-		document.addEventListener('fullscreenchange', syncFsButton);
-		document.addEventListener('webkitfullscreenchange', syncFsButton);
+		document.addEventListener('fullscreenchange', syncOrientationLock);
+		document.addEventListener('webkitfullscreenchange', syncOrientationLock);
 	}
 
 	let initializing = true;
@@ -271,6 +420,9 @@ const engine = new Engine(GODOT_CONFIG);
 		if (mode === 'hidden') {
 			statusOverlay.remove();
 			initializing = false;
+			if (isMobileTouch) {
+				tryLockLandscapeOnly().then(syncOrientationLock);
+			}
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
